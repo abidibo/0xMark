@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0xMark · Mark it up, paste it on</title>
+  <meta name="description" content="0xMark is a tiny Linux app for marking up images on the clipboard. Copy an image, draw a box or an arrow, press Enter: the annotated image is back on the clipboard. GTK 4, libadwaita, Rust.">
+  <meta name="theme-color" content="#0b0a0f">
+  <meta property="og:title" content="0xMark · Mark it up, paste it on">
+  <meta property="og:description" content="A tiny Linux app for marking up images on the clipboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abidibo.github.io/0xMark/">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&family=Caveat:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <!-- Toolbar glyphs, as 0xMark draws them with Cairo (src/main.rs). -->
+    <symbol id="g-rect" viewBox="0 0 18 18"><rect x="2.5" y="4" width="13" height="10" rx="2"/></symbol>
+    <symbol id="g-ellipse" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5"/></symbol>
+    <symbol id="g-polygon" viewBox="0 0 18 18"><path d="M3 14.5 2.5 6 9.5 2.5 15.5 7.5 12.5 15z"/></symbol>
+    <symbol id="g-arrow" viewBox="0 0 18 18"><path d="M3 15 14 4M7.5 4H14v6.5"/></symbol>
+    <symbol id="g-pen" viewBox="0 0 18 18"><path d="M2.5 12C5 4 8 4 9 9s4 5 6.5-3"/></symbol>
+    <symbol id="g-text" viewBox="0 0 18 18"><path d="M3.5 4h11M9 4v11" stroke-width="2.25"/></symbol>
+    <!-- Symbolic icons. -->
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5H10a3.5 3.5 0 0 1 0 7H7"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 16 16"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.2 6.5H6a3.5 3.5 0 0 0 0 7h3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="m5 5 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-rust" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="0xMark home">
+      <img src="logo.svg" alt="" width="28" height="28">
+      <span>0xMark</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#tools">Tools</a>
+      <a href="#install">Install</a>
+      <a class="nav-gh" href="https://github.com/abidibo/0xMark">
+        <svg class="ico"><use href="#i-star"/></svg><span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="kicker"><span class="dot"></span>Linux · GTK 4 · libadwaita · Rust<span class="version" hidden></span></p>
+        <h1>
+          <span class="marked">Mark it up.<svg class="scribble" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M300 14C214 0 74 4 26 34-8 56 30 104 170 108c150 4 236-22 222-62C380 12 300 4 214 10"/></svg></span><br>
+          Paste it on.
+        </h1>
+        <p class="lede">Copy an image, open 0xMark, draw a box or an arrow, press <kbd>Enter</kbd>. The annotated image is back on your clipboard, ready for chat, email, an issue tracker or a document.</p>
+        <div class="install-line" data-copy="curl -fsSL https://raw.githubusercontent.com/abidibo/0xMark/main/install.sh | bash">
+          <span class="prompt">$</span>
+          <code>curl -fsSL https://raw.githubusercontent.com/abidibo/0xMark/main/install.sh | bash</code>
+          <button class="copy" type="button" aria-label="Copy the install command">
+            <svg class="ico"><use href="#i-copy"/></svg>
+          </button>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/abidibo/0xMark"><svg class="ico"><use href="#i-star"/></svg>Star on GitHub</a>
+          <a class="btn" href="https://github.com/abidibo/0xMark#readme"><svg class="ico"><use href="#i-book"/></svg>Read the docs</a>
+        </div>
+      </div>
+
+      <div class="stage" id="demo">
+        <p class="try-note" aria-hidden="true">try it, it's live<svg viewBox="0 0 60 60"><path d="M8 6c22 2 40 14 42 42M38 38l12 12 6-16"/></svg></p>
+        <div class="wallpaper">
+          <div class="scaler">
+            <div class="win dark" tabindex="0" aria-label="A working copy of 0xMark. Drag on the image to draw, use the toolbar or the keyboard shortcuts, press Enter to copy the result.">
+              <div class="hb">
+                <div class="hb-start">
+                  <button class="hb-btn" type="button" data-act="undo" title="Undo  (Ctrl+Z)" disabled><svg class="sym"><use href="#i-undo"/></svg></button>
+                  <button class="hb-btn" type="button" data-act="redo" title="Redo  (Ctrl+Shift+Z)" disabled><svg class="sym"><use href="#i-redo"/></svg></button>
+                </div>
+                <div class="hb-title"><b>0xMark</b><span class="hb-sub">1280 × 800</span></div>
+                <div class="hb-end">
+                  <button class="hb-copy" type="button" data-act="copy" title="Copy to clipboard and close  (Enter)"><svg class="sym"><use href="#i-copy"/></svg>Copy</button>
+                  <button class="hb-close" type="button" data-act="close" title="Close"><svg class="sym"><use href="#i-close"/></svg></button>
+                </div>
+              </div>
+              <div class="area">
+                <canvas class="canvas"></canvas>
+                <div class="pill" role="toolbar" aria-label="Tools">
+                  <div class="grp tools">
+                    <button type="button" class="tool on" data-tool="rect" title="Rectangle  (R)"><svg class="gl"><use href="#g-rect"/></svg></button>
+                    <button type="button" class="tool" data-tool="ellipse" title="Circle  (C, hold Shift for a perfect circle)"><svg class="gl"><use href="#g-ellipse"/></svg></button>
+                    <button type="button" class="tool" data-tool="polygon" title="Polygon  (G, click each corner, click the first one or press Enter to close)"><svg class="gl"><use href="#g-polygon"/></svg></button>
+                    <button type="button" class="tool" data-tool="arrow" title="Arrow  (A)"><svg class="gl"><use href="#g-arrow"/></svg></button>
+                    <button type="button" class="tool" data-tool="pen" title="Pen  (P)"><svg class="gl"><use href="#g-pen"/></svg></button>
+                    <button type="button" class="tool" data-tool="text" title="Text  (T)"><svg class="gl"><use href="#g-text"/></svg></button>
+                  </div>
+                  <span class="vsep"></span>
+                  <div class="grp swatches"></div>
+                  <span class="vsep"></span>
+                  <div class="grp sizes">
+                    <button type="button" class="tool" data-size="0" title="Thin  (1)"><svg class="gl dot" viewBox="0 0 18 18"><circle cx="9" cy="9" r="1.75"/></svg></button>
+                    <button type="button" class="tool on" data-size="1" title="Medium  (2)"><svg class="gl dot" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.65"/></svg></button>
+                    <button type="button" class="tool" data-size="2" title="Thick  (3)"><svg class="gl dot" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5.55"/></svg></button>
+                  </div>
+                </div>
+                <div class="popover" hidden><input type="text" placeholder="Type a label, press Enter" spellcheck="false" aria-label="Label text"></div>
+                <div class="toast" role="status" aria-live="polite"></div>
+                <div class="drop-hint">Drop an image to mark it up</div>
+              </div>
+              <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16l4.5-4.2 3 6.7 2.6-1.2-3-6.6H18z"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="stage-bar">
+          <p class="hints">
+            <span>Drag on the image</span>
+            <span><kbd>Ctrl</kbd><kbd>V</kbd> paste your own</span>
+            <span><kbd>Enter</kbd> copy the result</span>
+          </p>
+          <div class="stage-actions">
+            <button type="button" class="chip" data-act="replay"><svg class="ico"><use href="#i-replay"/></svg>Replay</button>
+            <div class="seg" role="group" aria-label="Window style">
+              <button type="button" class="on" data-theme="dark" aria-pressed="true"><svg class="ico"><use href="#i-moon"/></svg>Dark</button>
+              <button type="button" data-theme="light" aria-pressed="false"><svg class="ico"><use href="#i-sun"/></svg>Light</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="section-head">
+        <p class="eyebrow">The whole workflow</p>
+        <h2>Five keys from screenshot<br>to <span class="underlined">annotated paste.<svg class="scribble under" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 14C70 6 170 4 296 10"/></svg></span></h2>
+        <p>No file to save, no editor to open, no export dialog. The clipboard goes in, the clipboard comes out.</p>
+      </div>
+      <ol class="steps">
+        <li class="step"><span class="num">1</span><div class="keys-row"><kbd>Print</kbd></div><h3>Copy an image</h3><p>Select an area. GNOME puts the screenshot on the clipboard. An image copied from a browser works too.</p></li>
+        <li class="step"><span class="num">2</span><div class="keys-row"><kbd>Super</kbd><kbd>Shift</kbd><kbd>A</kbd></div><h3>Open 0xMark</h3><p>The image is already there, loaded from the clipboard as the window opens.</p></li>
+        <li class="step"><span class="num">3</span><div class="keys-row"><span class="drag">drag</span></div><h3>Mark it up</h3><p>Boxes, circles, polygons, arrows, freehand and text, in seven colours.</p></li>
+        <li class="step"><span class="num">4</span><div class="keys-row"><kbd>Enter</kbd></div><h3>Copy and close</h3><p>0xMark puts the PNG on the clipboard and gets out of the way.</p></li>
+        <li class="step"><span class="num">5</span><div class="keys-row"><kbd>Ctrl</kbd><kbd>V</kbd></div><h3>Paste it</h3><p>Into Slack, an email, a GitHub issue, a doc. Wherever it needs to go.</p></li>
+      </ol>
+    </section>
+
+    <section id="tools" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Small toolbox</p>
+        <h2>Six tools. One key each.</h2>
+        <p>Everything sits in one floating toolbar under the image, and every tool has a single-letter shortcut.</p>
+      </div>
+      <div class="tools-grid">
+        <article class="tool-card" style="--c:#e01b24"><span class="glyph"><svg class="gl"><use href="#g-rect"/></svg></span><div><h3>Rectangle <kbd>R</kbd></h3><p>Box the part that matters.</p></div></article>
+        <article class="tool-card" style="--c:#ff7800"><span class="glyph"><svg class="gl"><use href="#g-ellipse"/></svg></span><div><h3>Circle <kbd>C</kbd></h3><p>Circles and ellipses. Hold <kbd>Shift</kbd> to keep it round.</p></div></article>
+        <article class="tool-card" style="--c:#f6d32d"><span class="glyph"><svg class="gl"><use href="#g-polygon"/></svg></span><div><h3>Polygon <kbd>G</kbd></h3><p>Click each corner, then the first one again. <kbd>Shift</kbd> snaps edges to 45°.</p></div></article>
+        <article class="tool-card" style="--c:#33d17a"><span class="glyph"><svg class="gl"><use href="#g-arrow"/></svg></span><div><h3>Arrow <kbd>A</kbd></h3><p>A clean arrow with a sharp head, sized to the image.</p></div></article>
+        <article class="tool-card" style="--c:#3584e4"><span class="glyph"><svg class="gl"><use href="#g-pen"/></svg></span><div><h3>Pen <kbd>P</kbd></h3><p>Freehand, for underlines, ticks and everything else.</p></div></article>
+        <article class="tool-card" style="--c:#c0bfbc"><span class="glyph"><svg class="gl"><use href="#g-text"/></svg></span><div><h3>Text <kbd>T</kbd></h3><p>Click, type a label, press Enter. Outlined to read on any background.</p></div></article>
+      </div>
+      <div class="palette-row">
+        <div class="palette" aria-label="Colours">
+          <span style="--c:#e01b24" title="Red"></span><span style="--c:#ff7800" title="Orange"></span><span style="--c:#f6d32d" title="Yellow"></span><span style="--c:#33d17a" title="Green"></span><span style="--c:#3584e4" title="Blue"></span><span style="--c:#000000" title="Black"></span><span style="--c:#ffffff" title="White"></span>
+          <em>Seven colours</em>
+        </div>
+        <div class="palette sizes-demo" aria-label="Sizes">
+          <i style="--r:4px"></i><i style="--r:7px"></i><i style="--r:11px"></i>
+          <em>Three sizes <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></em>
+        </div>
+      </div>
+      <div class="keys" aria-label="More keys">
+        <span><kbd>Ctrl</kbd><kbd>Z</kbd> undo</span>
+        <span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd> redo</span>
+        <span><kbd>Ctrl</kbd><kbd>V</kbd> load the clipboard again</span>
+        <span><kbd>Enter</kbd> copy and close</span>
+        <span><kbd>Esc</kbd> close without copying</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <p class="eyebrow">Small, on purpose</p>
+        <h2>Does one thing.<br>Stays out of the way.</h2>
+      </div>
+      <div class="bento">
+        <article class="card wide">
+          <span class="card-icon"><svg class="ico"><use href="#i-clip"/></svg></span>
+          <h3>The clipboard keeps it</h3>
+          <p>On Linux, copied content belongs to the app that copied it and disappears when that app quits. 0xMark hands the finished PNG to <code>wl-copy</code> on Wayland or <code>xclip</code> on X11, which keep serving it after 0xMark has closed.</p>
+          <div class="flow" aria-hidden="true">
+            <span class="node">Clipboard</span><span class="pipe">›</span><span class="node accent">0xMark</span><span class="pipe">›</span><span class="node">wl-copy · xclip</span><span class="pipe">›</span><span class="node">Clipboard</span>
+          </div>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico"><use href="#i-expand"/></svg></span>
+          <h3>Full resolution</h3>
+          <p>Annotations live in image coordinates. The window scales the preview to fit; the export is always the original size.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico"><use href="#i-contrast"/></svg></span>
+          <h3>Light or dark</h3>
+          <p>libadwaita follows your system style. Flip the switch under the demo above to see both.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico"><use href="#i-desktop"/></svg></span>
+          <h3>Any desktop</h3>
+          <p>At home on GNOME, fine on KDE Plasma, Sway, Hyprland and the rest, on Wayland or X11.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico"><use href="#i-rust"/></svg></span>
+          <h3>One Rust file</h3>
+          <p>GTK 4 for the window, Cairo for the drawing. Opens instantly, no runtime to install.</p>
+        </article>
+      </div>
+
+      <a class="parsec" href="https://abidibo.github.io/parsec/">
+        <img src="https://abidibo.github.io/parsec/logo.svg" alt="" width="44" height="44" loading="lazy">
+        <span>
+          <b>Rather not spend a shortcut on it?</b>
+          <small><span class="pname">Parsec</span>, a GNOME launcher by the same author, finds 0xMark as soon as it is installed: press the Parsec key, type <code>0xmark</code>, press Enter.</small>
+        </span>
+        <svg class="ico go"><use href="#i-arrow"/></svg>
+      </a>
+    </section>
+
+    <section id="install" class="section install">
+      <div class="install-card">
+        <img class="install-logo" src="logo.svg" alt="" width="72" height="72">
+        <h2>Ready to mark it up?</h2>
+        <p>One command installs the prebuilt binary, the app launcher entry and, on GNOME, a <kbd>Super</kbd><kbd>Shift</kbd><kbd>A</kbd> shortcut. It takes a few seconds and needs no Rust.</p>
+        <div class="terminal">
+          <div class="cw-bar"><span></span><span></span><span></span><b>Terminal</b></div>
+          <div class="install-line big" data-copy="curl -fsSL https://raw.githubusercontent.com/abidibo/0xMark/main/install.sh | bash">
+            <span class="prompt">$</span>
+            <code>curl -fsSL https://raw.githubusercontent.com/abidibo/0xMark/main/install.sh | bash</code>
+            <button class="copy" type="button" aria-label="Copy the install command"><svg class="ico"><use href="#i-copy"/></svg></button>
+          </div>
+        </div>
+        <ul class="facts">
+          <li><svg class="ico"><use href="#i-check"/></svg>Wayland or X11, any desktop</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>GTK 4.14 and libadwaita 1.5: Ubuntu 24.04, Fedora 40 or newer</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Prebuilt for x86_64 and ARM64; builds from source elsewhere</li>
+        </ul>
+        <details class="options">
+          <summary>Installer options and uninstall</summary>
+          <table>
+            <tr><td><code>OXMARK_HOTKEY='&lt;Super&gt;&lt;Shift&gt;m'</code></td><td>Bind another GNOME shortcut. Empty skips the shortcut.</td></tr>
+            <tr><td><code>OXMARK_VERSION=1.3.0</code></td><td>Install a specific release instead of the latest.</td></tr>
+            <tr><td><code>OXMARK_FROM_SOURCE=1</code></td><td>Build from source even when a binary is available.</td></tr>
+          </table>
+          <p>Run the installer again to update. To remove 0xMark, its launcher entry, icon and shortcut:</p>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/abidibo/0xMark/main/install.sh | bash -s -- --uninstall</code></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="#top"><img src="logo.svg" alt="" width="22" height="22"><span>0xMark</span></a>
+    <p>MIT licensed. Made by <a href="https://github.com/abidibo">abidibo</a>, in Rust, GTK 4 and libadwaita.</p>
+    <a href="https://github.com/abidibo/0xMark">GitHub</a>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

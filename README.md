@@ -193,6 +193,13 @@ Pushing a tag builds the binaries and publishes the release through GitHub Actio
 The workflow stops if the tag and `Cargo.toml` disagree. The installer picks up the new release
 right away.
 
+## Website
+
+The website at <https://abidibo.github.io/0xMark/> is plain HTML, CSS and JavaScript in `site/`,
+with no build step. Its demo is a working copy of 0xMark's canvas, drawn the same way as
+`src/main.rs`. Preview it with `python3 -m http.server -d site`; the
+[website workflow](.github/workflows/pages.yml) publishes it when `site/` changes on `main`.
+
 ## How it works
 
 0xMark is a single Rust file using GTK 4 and libadwaita. It reads the clipboard through GTK and
